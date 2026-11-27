@@ -14,13 +14,13 @@
       <img src="logo.png" alt="Cedris logo" class="logo" />
       <span>Cedris</span>
     </a>
-    <nav class="site-nav">
+    <nav class="site-nav" aria-label="Main navigation">
       <a href="index.html">Home</a>
       <a href="designs.html" class="active">Our Designs</a>
       <a href="design-yourself.html">Design For Yourself</a>
       <a href="about.html">About Us</a>
       <a href="contact.html">Contact Us</a>
-      <button class="theme-toggle" id="themeToggle">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme" aria-pressed="false">
         <span class="theme-icon">🌙</span>
         <span class="theme-text">Dark</span>
       </button>
@@ -30,50 +30,57 @@
   <main class="page">
     <section class="section">
       <h1>Our Designs</h1>
-      <p class="muted">Browse by category. Hover to preview; click any design to start an order.</p>
+      <p class="muted">Browse our products and designs, then customize the details before ordering.</p>
     </section>
 
+    <p class="muted" id="productLoadStatus" role="status" aria-live="polite"></p>
+    <section class="card section" id="supabaseProductCatalog" hidden>
+      <h2>Products</h2>
+      <div class="store-product-grid" id="supabaseProductGrid"></div>
+    </section>
+
+    <div id="localDesignGallery">
     <!-- Our Design Gallery -->
     <section class="card section">
       <h2>T-Shirts</h2>
       <div class="grid">
         <div class="design" data-product="t-shirt" data-image="T1.png">
-          <img src="T1.png" alt="T-Shirt Design 1" />
+          <img loading="lazy" decoding="async" src="T1.png" alt="T-Shirt Design 1" />
           <div class="overlay">
             <button class="btn action order" data-product="T-Shirt" data-price="5000">Order RWF 5,000</button>
             <button class="btn action customize" data-product="T-Shirt">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="t-shirt" data-image="T2.png">
-          <img src="T2.png" alt="T-Shirt Design 2" />
+          <img loading="lazy" decoding="async" src="T2.png" alt="T-Shirt Design 2" />
           <div class="overlay">
             <button class="btn action order" data-product="T-Shirt" data-price="5000">Order RWF 5,000</button>
             <button class="btn action customize" data-product="T-Shirt">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="t-shirt" data-image="T3.png">
-          <img src="T3.png" alt="T-Shirt Design 3" />
+          <img loading="lazy" decoding="async" src="T3.png" alt="T-Shirt Design 3" />
           <div class="overlay">
             <button class="btn action order" data-product="T-Shirt" data-price="5000">Order RWF 5,000</button>
             <button class="btn action customize" data-product="T-Shirt">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="t-shirt" data-image="T4.png">
-          <img src="T4.png" alt="T-Shirt Design 4" />
+          <img loading="lazy" decoding="async" src="T4.png" alt="T-Shirt Design 4" />
           <div class="overlay">
             <button class="btn action order" data-product="T-Shirt" data-price="5000">Order RWF 5,000</button>
             <button class="btn action customize" data-product="T-Shirt">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="t-shirt" data-image="T5.png">
-          <img src="T5.png" alt="T-Shirt Design 5" />
+          <img loading="lazy" decoding="async" src="T5.png" alt="T-Shirt Design 5" />
           <div class="overlay">
             <button class="btn action order" data-product="T-Shirt" data-price="5000">Order RWF 5,000</button>
             <button class="btn action customize" data-product="T-Shirt">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="t-shirt" data-image="T6.png">
-          <img src="T6.png" alt="T-Shirt Design 6" />
+          <img loading="lazy" decoding="async" src="T6.png" alt="T-Shirt Design 6" />
           <div class="overlay">
             <button class="btn action order" data-product="T-Shirt" data-price="5000">Order RWF 5,000</button>
             <button class="btn action customize" data-product="T-Shirt">Customize this design</button>
@@ -86,35 +93,35 @@
       <h2>Hoodies</h2>
       <div class="grid">
         <div class="design" data-product="hoodie">
-          <img src="H1.png" alt="Hoodie Design 1" />
+          <img loading="lazy" decoding="async" src="H1.png" alt="Hoodie Design 1" />
           <div class="overlay">
             <button class="btn action order" data-product="Hoodie" data-price="7000">Order RWF 7,000</button>
             <button class="btn action customize" data-product="Hoodie">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="hoodie">
-          <img src="H2.png" alt="Hoodie Design 2" />
+          <img loading="lazy" decoding="async" src="H2.png" alt="Hoodie Design 2" />
           <div class="overlay">
             <button class="btn action order" data-product="Hoodie" data-price="7000">Order RWF 7,000</button>
             <button class="btn action customize" data-product="Hoodie">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="hoodie">
-          <img src="H3.png" alt="Hoodie Design 3" />
+          <img loading="lazy" decoding="async" src="H3.png" alt="Hoodie Design 3" />
           <div class="overlay">
             <button class="btn action order" data-product="Hoodie" data-price="7000">Order RWF 7,000</button>
             <button class="btn action customize" data-product="Hoodie">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="hoodie">
-          <img src="H4.png" alt="Hoodie Design 4" />
+          <img loading="lazy" decoding="async" src="H4.png" alt="Hoodie Design 4" />
           <div class="overlay">
             <button class="btn action order" data-product="Hoodie" data-price="7000">Order RWF 7,000</button>
             <button class="btn action customize" data-product="Hoodie">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="hoodie">
-          <img src="H5.png" alt="Hoodie Design 5" />
+          <img loading="lazy" decoding="async" src="H5.png" alt="Hoodie Design 5" />
           <div class="overlay">
             <button class="btn action order" data-product="Hoodie" data-price="7000">Order RWF 7,000</button>
             <button class="btn action customize" data-product="Hoodie">Customize this design</button>
@@ -127,42 +134,42 @@
       <h2>Mugs</h2>
       <div class="grid">
         <div class="design" data-product="mug">
-          <img src="M1.png" alt="Mug Design 1" />
+          <img loading="lazy" decoding="async" src="M1.png" alt="Mug Design 1" />
           <div class="overlay">
             <button class="btn action order" data-product="Mug" data-price="3000">Order RWF 3,000</button>
             <button class="btn action customize" data-product="Mug">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="mug">
-          <img src="M2.png" alt="Mug Design 2" />
+          <img loading="lazy" decoding="async" src="M2.png" alt="Mug Design 2" />
           <div class="overlay">
             <button class="btn action order" data-product="Mug" data-price="3000">Order RWF 3,000</button>
             <button class="btn action customize" data-product="Mug">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="mug">
-          <img src="M4.png" alt="Mug Design 3" />
+          <img loading="lazy" decoding="async" src="M4.png" alt="Mug Design 3" />
           <div class="overlay">
             <button class="btn action order" data-product="Mug" data-price="3000">Order RWF 3,000</button>
             <button class="btn action customize" data-product="Mug">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="mug">
-          <img src="M5.png" alt="Mug Design 4" />
+          <img loading="lazy" decoding="async" src="M5.png" alt="Mug Design 4" />
           <div class="overlay">
             <button class="btn action order" data-product="Mug" data-price="3000">Order RWF 3,000</button>
             <button class="btn action customize" data-product="Mug">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="mug">
-          <img src="M6.png" alt="Mug Design 5" />
+          <img loading="lazy" decoding="async" src="M6.png" alt="Mug Design 5" />
           <div class="overlay">
             <button class="btn action order" data-product="Mug" data-price="3000">Order RWF 3,000</button>
             <button class="btn action customize" data-product="Mug">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="mug">
-          <img src="M7.png" alt="Mug Design 6" />
+          <img loading="lazy" decoding="async" src="M7.png" alt="Mug Design 6" />
           <div class="overlay">
             <button class="btn action order" data-product="Mug" data-price="3000">Order RWF 3,000</button>
             <button class="btn action customize" data-product="Mug">Customize this design</button>
@@ -175,21 +182,21 @@
       <h2>Plates</h2>
       <div class="grid">
         <div class="design" data-product="plate">
-          <img src="P1.png" alt="Plate Design 1" />
+          <img loading="lazy" decoding="async" src="P1.png" alt="Plate Design 1" />
           <div class="overlay">
             <button class="btn action order" data-product="Plate" data-price="2500">Order RWF 2,500</button>
             <button class="btn action customize" data-product="Plate">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="plate">
-          <img src="P2.png" alt="Plate Design 2" />
+          <img loading="lazy" decoding="async" src="P2.png" alt="Plate Design 2" />
           <div class="overlay">
             <button class="btn action order" data-product="Plate" data-price="2500">Order RWF 2,500</button>
             <button class="btn action customize" data-product="Plate">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="plate">
-          <img src="P3.png" alt="Plate Design 3" />
+          <img loading="lazy" decoding="async" src="P3.png" alt="Plate Design 3" />
           <div class="overlay">
             <button class="btn action order" data-product="Plate" data-price="2500">Order RWF 2,500</button>
             <button class="btn action customize" data-product="Plate">Customize this design</button>
@@ -202,35 +209,35 @@
       <h2>Banners</h2>
       <div class="grid">
         <div class="design" data-product="banner">
-          <img src="BN1.png" alt="Banner Design 1" />
+          <img loading="lazy" decoding="async" src="BN1.png" alt="Banner Design 1" />
           <div class="overlay">
             <button class="btn action order" data-product="Banner" data-price="20000">Order RWF 20,000</button>
             <button class="btn action customize" data-product="Banner">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="banner">
-          <img src="BN2.png" alt="Banner Design 2" />
+          <img loading="lazy" decoding="async" src="BN2.png" alt="Banner Design 2" />
           <div class="overlay">
             <button class="btn action order" data-product="Banner" data-price="20000">Order RWF 20,000</button>
             <button class="btn action customize" data-product="Banner">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="banner">
-          <img src="BN3.png" alt="Banner Design 3" />
+          <img loading="lazy" decoding="async" src="BN3.png" alt="Banner Design 3" />
           <div class="overlay">
             <button class="btn action order" data-product="Banner" data-price="20000">Order RWF 20,000</button>
             <button class="btn action customize" data-product="Banner">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="banner">
-          <img src="BN4.png" alt="Banner Design 4" />
+          <img loading="lazy" decoding="async" src="BN4.png" alt="Banner Design 4" />
           <div class="overlay">
             <button class="btn action order" data-product="Banner" data-price="20000">Order RWF 20,000</button>
             <button class="btn action customize" data-product="Banner">Customize this design</button>
           </div>
         </div>
         <div class="design" data-product="banner">
-          <img src="BN5.png" alt="Banner Design 5" />
+          <img loading="lazy" decoding="async" src="BN5.png" alt="Banner Design 5" />
           <div class="overlay">
             <button class="btn action order" data-product="Banner" data-price="20000">Order RWF 20,000</button>
             <button class="btn action customize" data-product="Banner">Customize this design</button>
@@ -238,64 +245,141 @@
         </div>
       </div>
     </section>
+    </div>
 
 
   </main>
 
   <footer class="site-footer">
-    <p>© <span id="year"></span> Cedris. All rights reserved.</p>
+    <p>© 2027 Cedris. All rights reserved.</p>
   </footer>
   <script src="theme.js"></script>
+  <script src="supabase-config.js"></script>
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
 
-    // Attach event listeners to product buttons (no API needed)
-    document.addEventListener('DOMContentLoaded', () => {
-      // Order buttons
-      document.querySelectorAll('.btn.order').forEach(button => {
-        button.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const productName = button.getAttribute('data-product');
-          const price = button.getAttribute('data-price');
-          const imgSrc = button.closest('.design').querySelector('img').src;
-          
-          const draft = {
-            source: 'catalog',
-            productId: null,
-            productName: productName,
-            productLabel: productName,
-            price: parseInt(price),
-            amount: parseInt(price),
-            image: imgSrc,
-            category: productName,
-            hasText: false,
-            hasArtwork: true,
-            tintHex: '#22c55e'
-          };
-          
+    document.querySelectorAll('.btn.order').forEach(button => {
+      button.addEventListener('click', () => {
+        const productName = button.getAttribute('data-product');
+        const price = Number(button.getAttribute('data-price'));
+        const imgSrc = button.closest('.design').querySelector('img').src;
+        const draft = {
+          source:'catalog', productId:null, productName, productLabel:productName,
+          price, unitPrice:price, amount:price, quantity:1, size:'Standard',
+          image:imgSrc, category:productName, hasText:false, hasArtwork:true, tintHex:'#22c55e'
+        };
+        try {
           localStorage.setItem('orderDraft', JSON.stringify(draft));
           window.location.href = 'order.html';
-        });
-      });
-      
-      // Customize buttons
-      document.querySelectorAll('.btn.customize').forEach(button => {
-        button.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const productName = button.getAttribute('data-product');
-          
-          const customizeDraft = {
-            productId: null,
-            productName: productName,
-            productLabel: productName,
-            category: productName
-          };
-          
-          localStorage.setItem('customizeDraft', JSON.stringify(customizeDraft));
-          window.location.href = 'design-yourself.html';
-        });
+        } catch (error) {
+          console.error('Unable to save the order draft:', error);
+          alert('Your order could not be saved in this browser. Check storage settings and try again.');
+        }
       });
     });
+
+    document.querySelectorAll('.btn.customize').forEach(button => {
+      button.addEventListener('click', () => {
+        const productName = button.getAttribute('data-product');
+        const imgSrc = button.closest('.design').querySelector('img').src;
+        const customizeDraft = {
+          productId:null, productName, productLabel:productName, category:productName, image:imgSrc
+        };
+        try {
+          localStorage.setItem('customizeDraft', JSON.stringify(customizeDraft));
+          window.location.href = 'design-yourself.html';
+        } catch (error) {
+          console.error('Unable to save the customization draft:', error);
+          alert('Your design could not be saved in this browser. Check storage settings and try again.');
+        }
+      });
+    });
+
+    async function loadStoreProducts(){
+      const status = document.getElementById('productLoadStatus');
+      try {
+        const client = await window.cedrisSupabaseReady;
+        if (!client) {
+          status.textContent = 'Online products are unavailable; showing the local catalog.';
+          return;
+        }
+        const { data, error } = await client.from('products')
+          .select('id,name,category,price,image_url,back_image_url')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        if (!data || !data.length) {
+          status.textContent = 'No online products yet; showing the local catalog.';
+          return;
+        }
+
+        const validProducts = data.filter(product => {
+          try {
+            return typeof product.name === 'string'
+              && typeof product.category === 'string'
+              && Number.isFinite(Number(product.price))
+              && Number(product.price) >= 0
+              && new URL(product.image_url).protocol === 'https:';
+          } catch (error) {
+            console.error('Skipping a product with an invalid image URL:', product.id, error);
+            return false;
+          }
+        });
+        if (!validProducts.length) {
+          status.textContent = 'Online product images are unavailable; showing the local catalog.';
+          return;
+        }
+
+        const grid = document.getElementById('supabaseProductGrid');
+        validProducts.forEach(product => {
+          const card = document.createElement('article');
+          card.className = 'store-product-card';
+          const image = document.createElement('img');
+          image.src = product.image_url;
+          image.alt = `${product.name} product`;
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          card.appendChild(image);
+          const details = document.createElement('div');
+          details.className = 'store-product-info';
+          const name = document.createElement('h3');
+          name.textContent = product.name;
+          const meta = document.createElement('p');
+          meta.className = 'muted';
+          meta.textContent = `${product.category} · RWF ${Number(product.price).toLocaleString('en-US')}`;
+          const customize = document.createElement('button');
+          customize.className = 'btn primary';
+          customize.type = 'button';
+          customize.textContent = 'Customize this product';
+          customize.addEventListener('click', function () {
+            try {
+              localStorage.setItem('customizeDraft', JSON.stringify({
+                productId: product.id,
+                productName: product.name,
+                productLabel: product.name,
+                category: product.category,
+                backImageUrl: product.back_image_url,
+                price: product.price
+              }));
+              window.location.href = 'design-yourself.html';
+            } catch (error) {
+              console.error('Unable to save the selected product:', error);
+              status.textContent = 'The selected product could not be saved in this browser. Check storage settings and try again.';
+            }
+          });
+          details.append(name, meta, customize);
+          card.appendChild(details);
+          grid.appendChild(card);
+        });
+
+        document.getElementById('supabaseProductCatalog').hidden = false;
+        document.getElementById('localDesignGallery').hidden = true;
+        status.textContent = '';
+      } catch (error) {
+        console.error('Unable to load online products:', error);
+        status.textContent = 'Online products could not be loaded; showing the local catalog.';
+      }
+    }
+
+    loadStoreProducts();
   </script>
 </body>
 </html>

@@ -3,17 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cedris — 404 Not Found</title>
+  <meta name="theme-color" content="#080b12" />
+  <title>Cedris — Page not found</title>
   <link rel="icon" type="image/png" href="favicon.png" />
+  <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}document.documentElement.classList.add('theme-init');}catch(e){document.documentElement.setAttribute('data-theme','dark');document.documentElement.classList.add('theme-init');}})();</script>
   <link rel="stylesheet" href="styles.css" />
-  <meta http-equiv="refresh" content="2; url=designs.html" />
 </head>
 <body>
-  <main class="page" style="padding:40px; text-align:center">
-    <h1>Redirecting…</h1>
-    <p class="muted">The page you requested was not found. Taking you to Our Designs.</p>
-    <p><a class="btn" href="designs.html">Go now</a></p>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="Cedris logo" class="logo" />
+      <span>Cedris</span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="designs.html">Our Designs</a>
+      <a href="design-yourself.html">Design For Yourself</a>
+      <a href="contact.html">Contact Us</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme" aria-pressed="false">
+        <span class="theme-icon">🌙</span>
+        <span class="theme-text">Dark</span>
+      </button>
+    </nav>
+  </header>
+  <main class="page">
+    <section class="card section" style="padding:clamp(32px,8vw,88px); text-align:center">
+      <p class="muted">404 · Page not found</p>
+      <h1>This page took a wrong turn.</h1>
+      <p class="muted">The link may be outdated, or the page may have moved.</p>
+      <div class="cta-group" style="justify-content:center; flex-wrap:wrap">
+        <a class="btn primary" href="index.html">Back to home</a>
+        <a class="btn" href="designs.html">Browse designs</a>
+      </div>
+    </section>
   </main>
+  <footer class="site-footer">
+    <p>© 2027 Cedris. All rights reserved.</p>
+  </footer>
+  <script src="theme.js"></script>
 </body>
 </html>
-

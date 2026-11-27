@@ -14,13 +14,13 @@
       <img src="logo.png" alt="Cedris logo" class="logo" />
       <span>Cedris</span>
     </a>
-    <nav class="site-nav">
+    <nav class="site-nav" aria-label="Main navigation">
       <a href="index.html">Home</a>
       <a href="designs.html">Our Designs</a>
       <a href="design-yourself.html" class="active">Design For Yourself</a>
       <a href="about.html">About Us</a>
       <a href="contact.html">Contact Us</a>
-      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle theme">
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false">
         <span class="theme-icon">🌙</span>
         <span class="theme-text">Dark</span>
       </button>
@@ -37,7 +37,7 @@
       <div class="mockup-wrap">
         <div class="editor-grid">
           <div class="field">
-            <label>Choose a blank product</label>
+            <label for="blankPicker">Choose a blank product</label>
             <select class="input" id="blankPicker">
               <option value="a white t-shirt.png">T‑Shirt</option>
               <option value="a white hoodie.png">Hoodie</option>
@@ -46,6 +46,21 @@
               <option value="a white feather flag.png">Feather Flag</option>
               <option value="a white banner.png">Banner</option>
             </select>
+          </div>
+          <div class="field">
+            <label for="productSize">Size</label>
+            <select class="input" id="productSize">
+              <option value="Standard">Standard</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="productQuantity">Quantity</label>
+            <input class="input" id="productQuantity" type="number" min="1" max="50" value="1" inputmode="numeric" />
+          </div>
+          <div class="field price-estimate">
+            <label>Estimated total</label>
+            <output id="livePrice" aria-live="polite">RWF 5,000</output>
+            <span class="muted">Estimate only; final quote confirmed by Cedris.</span>
           </div>
           <div class="field">
             <label>History</label>
@@ -61,6 +76,10 @@
           <div class="field">
             <label>Color strength</label>
             <input class="input" type="range" id="tintOpacity" min="0" max="100" value="85" />
+          </div>
+          <div class="field">
+            <label for="rotateControl">Rotate preview <output id="rotationValue" for="rotateControl">0°</output></label>
+            <input class="input" type="range" id="rotateControl" min="0" max="360" value="0" step="1" />
           </div>
         </div>
 
@@ -84,21 +103,21 @@
               <!-- Photo Upload Section -->
               <div class="field" id="photoSection" style="display:none">
                 <label>Upload a photo</label>
-                <input class="input" type="file" id="photoUpload" accept="image/*" />
+                <input class="input" type="file" id="photoUpload" accept="image/png,image/jpeg,image/webp" />
                 <p class="muted" style="font-size:12px">Best for: personal photos, scenery, portraits</p>
               </div>
               
               <!-- Logo Upload Section -->
               <div class="field" id="logoSection" style="display:none">
                 <label>Upload your logo</label>
-                <input class="input" type="file" id="logoUpload" accept="image/*" />
+                <input class="input" type="file" id="logoUpload" accept="image/png,image/jpeg,image/webp" />
                 <p class="muted" style="font-size:12px">Best for: company logos, brand marks (PNG with transparency recommended)</p>
               </div>
               
               <!-- Other Art Upload Section -->
               <div class="field" id="otherArtSection" style="display:none">
                 <label>Upload your artwork</label>
-                <input class="input" type="file" id="otherArtUpload" accept="image/*" />
+                <input class="input" type="file" id="otherArtUpload" accept="image/png,image/jpeg,image/webp" />
                 <p class="muted" style="font-size:12px">Best for: illustrations, designs, graphics, patterns</p>
               </div>
               
@@ -174,7 +193,7 @@
               </div>
               <div class="field">
                 <label>Add your text</label>
-                <input class="input" type="text" id="textContent" placeholder="Enter your text here..." />
+                <input class="input" type="text" id="textContent" maxlength="1000" placeholder="Enter your text here..." />
                 <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px">
                   <button class="btn" type="button" id="textReset">Center text</button>
                   <button class="btn" type="button" id="textFullReset">Reset text</button>
@@ -223,6 +242,7 @@
               <div class="field" id="advancedControls" style="display:none">
                 <label>Fine-tune appearance</label>
                 <div style="display:grid; gap:8px">
+                  <label class="check-control"><input type="checkbox" id="textOutline" /> Add text outline</label>
                   <div style="display:flex; gap:8px; align-items:center">
                     <label style="font-size:12px; color:var(--muted); width:60px">Outline:</label>
                     <input class="input" type="range" id="outlineWidth" min="0" max="3" value="1" step="0.5" style="flex:1" />
@@ -243,13 +263,22 @@
           </div>
         </div>
 
-        <div class="mockup-stage" id="stage">
-          <img class="layer base-layer" id="baseLayer" src="a white t-shirt.png" alt="Base product" />
-          <div class="tint-layer" id="tintLayer"></div>
-          <img class="art-layer" id="artLayer" alt="Artwork" style="display:none" />
-          <div class="text-layer" id="textLayer" style="display:none"></div>
+        <div class="preview-toolbar" aria-label="Preview controls">
+          <button class="btn active" type="button" id="previewNormal" data-mode="normal" aria-pressed="true">Normal</button>
+          <button class="btn" type="button" id="previewFocus" data-mode="focus" aria-pressed="false">Focus</button>
+          <button class="btn" type="button" id="previewDetail" data-mode="detail" aria-pressed="false">Detail</button>
+          <button class="btn" type="button" id="resetRotation" aria-label="Reset preview rotation">Reset angle</button>
+          <button class="btn active" type="button" id="autoSpinToggle" aria-pressed="true">Auto-spin: On</button>
         </div>
-        <p class="muted">Tip: Pick a product color, then upload your logo/design. Drag the artwork to position it; use the size slider to scale.</p>
+        <div class="mockup-stage" id="stage">
+          <div class="preview-canvas" id="previewCanvas">
+            <img class="layer base-layer" id="baseLayer" src="a white t-shirt.png" alt="Base product" />
+            <div class="tint-layer" id="tintLayer"></div>
+            <img class="art-layer" id="artLayer" alt="Artwork" style="display:none" />
+            <div class="text-layer" id="textLayer" style="display:none"></div>
+          </div>
+        </div>
+        <p class="muted" id="editorTip" aria-live="polite">Tip: Choose a product color, upload artwork or text, then drag to position. Use the rotation control to rotate the complete preview.</p>
       </div>
     </section>
     
@@ -258,19 +287,49 @@
     </div>
   </main>
 
+  <dialog class="summary-dialog" id="orderSummaryDialog" aria-labelledby="orderSummaryTitle">
+    <div class="summary-dialog-content">
+      <button class="btn dialog-close" id="closeOrderSummary" type="button" aria-label="Close order summary">Close</button>
+      <p class="muted">YOUR DESIGN</p>
+      <h2 id="orderSummaryTitle">Review your order</h2>
+      <p id="summaryProduct"></p>
+      <p id="summaryCustomization" class="muted"></p>
+      <p id="summarySizeQuantity"></p>
+      <hr />
+      <p>Estimated total <strong id="summaryTotal"></strong></p>
+      <p class="muted">This is an estimate. No payment is taken here; Cedris will confirm the final quote.</p>
+      <div class="summary-dialog-actions">
+        <button class="btn" type="button" id="editDesignBtn">Keep editing</button>
+        <button class="btn primary" type="button" id="continueToCheckout">Continue to checkout</button>
+      </div>
+    </div>
+  </dialog>
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
   <footer class="site-footer">
-    <p>© <span id="year"></span> Cedris. All rights reserved.</p>
+    <p>© 2027 Cedris. All rights reserved.</p>
   </footer>
 
   <script src="theme.js"></script>
+  <script src="supabase-config.js"></script>
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
     // Mockup editor wiring
     const picker = document.getElementById('blankPicker');
     const base = document.getElementById('baseLayer');
     const tint = document.getElementById('tintLayer');
     const color = document.getElementById('tintColor');
     const opacity = document.getElementById('tintOpacity');
+    const rotateControl = document.getElementById('rotateControl');
+    const rotationValue = document.getElementById('rotationValue');
+    const previewCanvas = document.getElementById('previewCanvas');
+    const resetRotation = document.getElementById('resetRotation');
+    const autoSpinToggle = document.getElementById('autoSpinToggle');
+    const productSize = document.getElementById('productSize');
+    const productQuantity = document.getElementById('productQuantity');
+    const livePrice = document.getElementById('livePrice');
+    const editorTip = document.getElementById('editorTip');
+    const orderSummaryDialog = document.getElementById('orderSummaryDialog');
+    const toastRegion = document.getElementById('toastRegion');
     const art = document.getElementById('artLayer');
     const artScale = document.getElementById('artScale');
     const artReset = document.getElementById('artReset');
@@ -320,6 +379,9 @@
     
     // Order button
     const orderBtn = document.getElementById('orderBtn');
+    const closeOrderSummary = document.getElementById('closeOrderSummary');
+    const editDesignBtn = document.getElementById('editDesignBtn');
+    const continueToCheckout = document.getElementById('continueToCheckout');
     
     // Drag and drop variables
     let isDragging = false;
@@ -328,6 +390,25 @@
     let startY = 0;
     let initialX = 0;
     let initialY = 0;
+    let autoSpinFrame = null;
+    let autoSpinStartedAt = 0;
+    let autoSpinStartAngle = 0;
+    let previewAngle = 0;
+    let restoringDesign = false;
+    let persistTimer = null;
+    let productPickerTouched = false;
+    let supabaseProducts = [];
+    let restoredDesignState = null;
+    let catalogDraftToApply = null;
+    const autoSpinDuration = 9000;
+    const unitPrices = {
+      'a white t-shirt.png':5000,
+      'a white hoodie.png':7000,
+      'a white mug.png':3000,
+      'a white plate.png':2500,
+      'a white feather flag.png':25000,
+      'a white banner.png':20000
+    };
 
     // History stacks for undo/redo (art + text + positions + scale)
     const historyStack = [];
@@ -335,6 +416,14 @@
     function getState(){
       const tLayer = document.getElementById('textLayer');
       return {
+        pickerValue: picker.value,
+        selectedProductId: picker.selectedOptions[0] ? picker.selectedOptions[0].dataset.productId || null : null,
+        productImage: base.getAttribute('src') || '',
+        tintColor: color.value,
+        tintOpacity: opacity.value,
+        previewRotation: rotateControl ? rotateControl.value : '0',
+        productSize: productSize.value,
+        productQuantity: productQuantity.value,
         artSrc: art.getAttribute('src') || '',
         artDisplay: art.style.display || 'none',
         artLeft: art.style.left || '50%',
@@ -349,10 +438,47 @@
         textFont: tLayer ? (tLayer.style.fontFamily || '') : '',
         textSize: tLayer ? (tLayer.style.fontSize || '32px') : '32px',
         textWeight: tLayer ? (tLayer.style.fontWeight || '600') : '600',
-        textStyle: tLayer ? (tLayer.style.fontStyle || 'normal') : 'normal'
+        textStyle: tLayer ? (tLayer.style.fontStyle || 'normal') : 'normal',
+        textInputColor:textColor.value,
+        textBackgroundColor:textBg.value,
+        textBackgroundOpacity:textBgOpacity.value,
+        textFontInput:textFont.value,
+        textSizeInput:textSize.value,
+        textBoldInput:textBold.checked,
+        textItalicInput:textItalic.checked,
+        textOutlineInput:textOutline.checked,
+        outlineWidthInput:outlineWidth.value,
+        outlineColorInput:outlineColor.value,
+        backdropStyleInput:backdropStyle.value
       };
     }
     function applyState(s){
+      restoringDesign = true;
+      if (picker && s.pickerValue) {
+        const savedOptionExists = Array.from(picker.options).some(option => option.value === s.pickerValue);
+        if (savedOptionExists) {
+          picker.value = s.pickerValue;
+          const savedOption = picker.options[picker.selectedIndex];
+          base.src = savedOption.dataset.imageUrl || s.pickerValue;
+        } else if (s.productImage) {
+          base.src = s.productImage;
+        }
+        updateTintMask();
+      }
+      if (color && s.tintColor) {
+        color.value = s.tintColor;
+        tint.style.background = s.tintColor;
+      }
+      if (opacity && s.tintOpacity) {
+        opacity.value = s.tintOpacity;
+        tint.style.opacity = (Number(s.tintOpacity) / 100).toString();
+      }
+      if (rotateControl) {
+        rotateControl.value = s.previewRotation || '0';
+        setPreviewRotation();
+      }
+      updateSizeOptions(s.productSize);
+      productQuantity.value = s.productQuantity || '1';
       // artwork
       if (s.artSrc){ art.src = s.artSrc; art.style.display = 'block'; }
       else { art.src = ''; art.style.display = 'none'; }
@@ -380,32 +506,365 @@
       if (tSize) tSize.value = parseInt((s.textSize||'32px'),10).toString();
       if (tBold) tBold.checked = (s.textWeight||'600') === '800';
       if (tItalic) tItalic.checked = (s.textStyle||'normal') === 'italic';
+      textColor.value = s.textInputColor || s.textColor || '#ffffff';
+      textBg.value = s.textBackgroundColor || '#000000';
+      textBgOpacity.value = s.textBackgroundOpacity || '0';
+      textFont.value = s.textFontInput || s.textFont || "system-ui, -apple-system, 'Segoe UI', Roboto, Arial";
+      textSize.value = s.textSizeInput || String(parseInt((s.textSize||'32px'),10));
+      textBold.checked = s.textBoldInput !== undefined ? s.textBoldInput : (s.textWeight||'600') === '800';
+      textItalic.checked = s.textItalicInput !== undefined ? s.textItalicInput : (s.textStyle||'normal') === 'italic';
+      textOutline.checked = s.textOutlineInput || false;
+      outlineWidth.value = s.outlineWidthInput || '1';
+      outlineColor.value = s.outlineColorInput || '#000000';
+      backdropStyle.value = s.backdropStyleInput || 'pill';
+      if (art.src) showArtworkControls();
+      updateTextStyle();
+      restoringDesign = false;
     }
-    function saveState(){ historyStack.push(JSON.parse(JSON.stringify(getState()))); redoStack.length = 0; }
+    function saveState(){
+      const next = JSON.parse(JSON.stringify(getState()));
+      const previous = historyStack[historyStack.length - 1];
+      if (JSON.stringify(previous) !== JSON.stringify(next)) {
+        historyStack.push(next);
+        if (historyStack.length > 50) historyStack.shift();
+        redoStack.length = 0;
+      }
+      updateHistoryButtons();
+      queuePersistDesign(next);
+    }
+    function queuePersistDesign(state){
+      clearTimeout(persistTimer);
+      persistTimer = setTimeout(() => persistDesign(state), 250);
+    }
+    function persistDesign(state){
+      try {
+        localStorage.setItem('cedrisDesignState', JSON.stringify(state));
+        return true;
+      } catch (error) {
+        console.error('Unable to save the custom design:', error);
+        showToast('This design could not be saved in browser storage. Try removing a large image.', 'error');
+        return false;
+      }
+    }
+    function showToast(message, type){
+      const toast = document.createElement('div');
+      toast.className = type === 'error' ? 'toast error' : 'toast';
+      toast.textContent = message;
+      toastRegion.appendChild(toast);
+      window.setTimeout(() => toast.remove(), 3600);
+    }
+    function updateHistoryButtons(){
+      undoBtn.disabled = historyStack.length <= 1;
+      redoBtn.disabled = redoStack.length === 0;
+    }
+    function undo(){
+      if (historyStack.length <= 1) return;
+      stopAutoSpin();
+      redoStack.push(historyStack.pop());
+      applyState(historyStack[historyStack.length - 1]);
+      updateHistoryButtons();
+    }
+    function redo(){
+      if (!redoStack.length) return;
+      stopAutoSpin();
+      const next = redoStack.pop();
+      historyStack.push(next);
+      applyState(next);
+      updateHistoryButtons();
+    }
+    undoBtn.addEventListener('click', undo);
+    redoBtn.addEventListener('click', redo);
+
+    try {
+      const savedDesign = localStorage.getItem('cedrisDesignState');
+      if (savedDesign) {
+        restoredDesignState = JSON.parse(savedDesign);
+        applyState(restoredDesignState);
+      }
+    } catch (error) {
+      console.error('Unable to restore the saved custom design:', error);
+      showToast('The saved design could not be restored.', 'error');
+    }
+    try {
+      catalogDraftToApply = JSON.parse(localStorage.getItem('customizeDraft') || 'null');
+      const productValues = {
+        't-shirt':'a white t-shirt.png',
+        hoodie:'a white hoodie.png',
+        mug:'a white mug.png',
+        plate:'a white plate.png',
+        banner:'a white banner.png',
+        'feather flag':'a white feather flag.png'
+      };
+      const productKey = (catalogDraftToApply && (catalogDraftToApply.category || catalogDraftToApply.productName) || '').toLowerCase();
+      const localProductKey = Object.keys(productValues).find(key => productKey.includes(key));
+      if (localProductKey) {
+        picker.value = productValues[localProductKey];
+        base.src = picker.value;
+        updateTintMask();
+        if (catalogDraftToApply.image) {
+          art.src = catalogDraftToApply.image;
+          art.style.display = 'block';
+          showArtworkControls();
+        }
+      }
+      localStorage.removeItem('customizeDraft');
+    } catch (error) {
+      console.error('Unable to load the selected catalog design:', error);
+      showToast('The selected catalog design could not be loaded.', 'error');
+    }
 
     // initial state
     saveState();
+    updateHistoryButtons();
+    window.addEventListener('pagehide', function(){
+      clearTimeout(persistTimer);
+      persistDesign(getState());
+    });
+
+    function getSelectedProduct(){
+      const option = picker.options[picker.selectedIndex];
+      const productId = option ? option.dataset.productId || null : null;
+      const databaseProduct = productId ? supabaseProducts.find(product => product.id === productId) : null;
+      if (databaseProduct) {
+        return {
+          id: databaseProduct.id,
+          name: databaseProduct.name,
+          category: databaseProduct.category,
+          price: Number(databaseProduct.price),
+          imageUrl: databaseProduct.image_url,
+          backImageUrl: databaseProduct.back_image_url || null
+        };
+      }
+      const productName = option ? option.textContent.trim() : 'T-Shirt';
+      return {
+        id: null,
+        name: productName,
+        category: productName,
+        price: unitPrices[picker.value] === undefined ? 5000 : unitPrices[picker.value],
+        imageUrl: picker.value,
+        backImageUrl: null
+      };
+    }
+    function formatRwf(amount){
+      return `RWF ${Number(amount).toLocaleString('en-US')}`;
+    }
+    function updateSizeOptions(preferredSize){
+      const currentSize = preferredSize || productSize.value;
+      const selectedProduct = getSelectedProduct();
+      const isApparel = /t[\s\u2010-\u2015-]*shirts?|hoodie|apparel/i.test(`${selectedProduct.name} ${selectedProduct.category}`);
+      const sizes = isApparel ? ['XS','S','M','L','XL','XXL'] : ['Standard'];
+      productSize.textContent = '';
+      sizes.forEach(size => {
+        const option = document.createElement('option');
+        option.value = size;
+        option.textContent = size;
+        productSize.appendChild(option);
+      });
+      productSize.value = sizes.includes(currentSize) ? currentSize : (isApparel ? 'M' : 'Standard');
+      productSize.disabled = !isApparel;
+    }
+    function updatePriceEstimate(){
+      const quantity = Math.min(50, Math.max(1, Number(productQuantity.value) || 1));
+      const unitPrice = getSelectedProduct().price;
+      const total = unitPrice * quantity;
+      livePrice.textContent = formatRwf(total);
+      return { unitPrice, quantity, total };
+    }
+    updateSizeOptions();
+    updatePriceEstimate();
+
+    const editorWrap = document.querySelector('.mockup-wrap');
+    editorWrap.addEventListener('pointerdown', event => {
+      if (!event.target.closest('#autoSpinToggle')) stopAutoSpin();
+    });
+    editorWrap.addEventListener('focusin', event => {
+      if (!event.target.closest('#autoSpinToggle')) stopAutoSpin();
+    });
 
     // Product picker
     picker.addEventListener('change', function() {
+      productPickerTouched = true;
       console.log('Product changed to:', picker.value);
-      base.src = picker.value;
+      base.src = getSelectedProduct().imageUrl;
+      updateTintMask();
+      updateSizeOptions();
+      updatePriceEstimate();
+      startAutoSpin(false);
+      saveState();
+    });
+
+    async function loadSupabaseProducts(){
+      const client = await window.cedrisSupabaseReady;
+      if (!client) {
+        editorTip.textContent = 'Online products are unavailable right now. You can still use the local blank products.';
+        return;
+      }
+      const { data, error } = await client.from('products')
+        .select('id,name,category,price,image_url,back_image_url')
+        .order('created_at', { ascending: false });
+      if (error) {
+        console.error('Unable to load online products:', error);
+        editorTip.textContent = 'Online products could not be loaded. You can still use the local blank products.';
+        showToast('Using local products because the online catalog is unavailable.', 'error');
+        return;
+      }
+      if (!data || !data.length) return;
+
+      supabaseProducts = data.filter(product => {
+        try {
+          return typeof product.name === 'string'
+            && typeof product.category === 'string'
+            && Number.isFinite(Number(product.price))
+            && Number(product.price) >= 0
+            && new URL(product.image_url).protocol === 'https:';
+        } catch (error) {
+          console.error('Skipping a product with an invalid image URL:', product.id, error);
+          return false;
+        }
+      });
+      if (!supabaseProducts.length) {
+        editorTip.textContent = 'Online product images are unavailable. You can still use the local blank products.';
+        return;
+      }
+      const group = document.createElement('optgroup');
+      group.label = 'Online products';
+      supabaseProducts.forEach(product => {
+        const option = document.createElement('option');
+        option.value = `supabase:${product.id}`;
+        option.textContent = product.name;
+        option.dataset.productId = product.id;
+        option.dataset.imageUrl = product.image_url;
+        group.appendChild(option);
+      });
+      picker.appendChild(group);
+
+      const preferredProductId = restoredDesignState && restoredDesignState.selectedProductId
+        || catalogDraftToApply && catalogDraftToApply.productId;
+      let selectedProduct = !productPickerTouched && preferredProductId
+        ? supabaseProducts.find(product => product.id === preferredProductId)
+        : null;
+      if (!productPickerTouched && !selectedProduct && catalogDraftToApply && catalogDraftToApply.productName) {
+        selectedProduct = supabaseProducts.find(product => product.name.toLowerCase() === catalogDraftToApply.productName.toLowerCase());
+      }
+      if (!productPickerTouched && !selectedProduct && !restoredDesignState && !catalogDraftToApply) {
+        selectedProduct = supabaseProducts[0];
+      }
+      if (selectedProduct) {
+        picker.value = `supabase:${selectedProduct.id}`;
+        base.src = selectedProduct.image_url;
+        updateTintMask();
+        updateSizeOptions(restoredDesignState && restoredDesignState.productSize);
+        updatePriceEstimate();
+        startAutoSpin(true);
+        saveState();
+      }
+    }
+
+    loadSupabaseProducts().catch(error => {
+      console.error('Unable to initialize the online product catalog:', error);
+      editorTip.textContent = 'Online products could not be loaded. You can still use the local blank products.';
+      showToast('Using local products because the online catalog is unavailable.', 'error');
+    });
+
+    productSize.addEventListener('change', function(){
+      saveState();
+    });
+    productQuantity.addEventListener('input', function(){
+      updatePriceEstimate();
+      if (productQuantity.value && productQuantity.validity.valid) saveState();
+    });
+    productQuantity.addEventListener('change', function(){
+      productQuantity.value = String(Math.min(50, Math.max(1, Number(productQuantity.value) || 1)));
+      updatePriceEstimate();
+      saveState();
     });
     
     // Color controls  
     color.addEventListener('input', function() {
       console.log('Color changed to:', color.value);
       tint.style.background = color.value;
+      saveState();
     });
 
     opacity.addEventListener('input', function() {
       console.log('Opacity changed to:', opacity.value);
       tint.style.opacity = (Number(opacity.value) / 100).toString();
+      saveState();
     });
     
+    function setPreviewRotation(angle){
+      if (!rotateControl || !previewCanvas) return;
+      const degrees = angle === undefined ? (Number(rotateControl.value) || 0) : angle;
+      const displayedDegrees = Math.round(degrees);
+      previewAngle = degrees;
+      previewCanvas.style.setProperty('--preview-angle', `${degrees}deg`);
+      if (rotationValue) rotationValue.textContent = `${displayedDegrees}°`;
+      previewCanvas.setAttribute('aria-label', `Product and design preview rotated ${displayedDegrees} degrees`);
+    }
+    function updateTintMask(){
+      const mask = `url("${base.src}")`;
+      tint.style.maskImage = mask;
+      tint.style.webkitMaskImage = mask;
+    }
+    function updateAutoSpinButton(){
+      const isSpinning = autoSpinFrame !== null;
+      autoSpinToggle.classList.toggle('active', isSpinning);
+      autoSpinToggle.setAttribute('aria-pressed', String(isSpinning));
+      autoSpinToggle.textContent = `Auto-spin: ${isSpinning ? 'On' : 'Off'}`;
+    }
+    function stopAutoSpin(){
+      if (autoSpinFrame !== null) {
+        cancelAnimationFrame(autoSpinFrame);
+        autoSpinFrame = null;
+      }
+      updateAutoSpinButton();
+    }
+    function animateAutoSpin(timestamp){
+      const elapsed = timestamp - autoSpinStartedAt;
+      const angle = (autoSpinStartAngle + (elapsed / autoSpinDuration) * 360) % 360;
+      rotateControl.value = String(Math.round(angle));
+      setPreviewRotation(angle);
+      autoSpinFrame = requestAnimationFrame(animateAutoSpin);
+    }
+    function startAutoSpin(resetAngle){
+      stopAutoSpin();
+      if (resetAngle) {
+        rotateControl.value = '0';
+        setPreviewRotation();
+      }
+      autoSpinStartAngle = previewAngle;
+      autoSpinStartedAt = performance.now();
+      autoSpinFrame = requestAnimationFrame(animateAutoSpin);
+      updateAutoSpinButton();
+    }
+    autoSpinToggle.addEventListener('click', function(){
+      if (autoSpinFrame !== null) stopAutoSpin();
+      else startAutoSpin(false);
+    });
+    if (rotateControl) {
+      rotateControl.addEventListener('input', function(){
+        stopAutoSpin();
+        setPreviewRotation();
+        saveState();
+      });
+      rotateControl.addEventListener('change', saveState);
+    }
+    if (resetRotation) {
+      resetRotation.addEventListener('click', function(){
+        if (!rotateControl) return;
+        stopAutoSpin();
+        rotateControl.value = 0;
+        setPreviewRotation();
+        saveState();
+      });
+    }
+    setPreviewRotation();
+    startAutoSpin(true);
+
     // Initialize tint
     tint.style.background = color.value;
     tint.style.opacity = (Number(opacity.value) / 100).toString();
+    updateTintMask();
 
 
     // Helper function to hide all upload sections
@@ -424,6 +883,15 @@
     // Helper function to handle file upload and display
     function handleFileUpload(file, uploadType) {
       if (!file) return;
+      stopAutoSpin();
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+        showToast('Choose a PNG, JPEG, or WebP image.', 'error');
+        return;
+      }
+      if (file.size > 1048576) {
+        showToast('Images must be 1 MB or smaller to save reliably in this browser.', 'error');
+        return;
+      }
       console.log(`${uploadType} selected:`, file.name);
       
       const reader = new FileReader();
@@ -434,6 +902,12 @@
         art.style.left = '50%';
         art.style.top = '50%';
         showArtworkControls();
+        saveState();
+        showToast('Artwork added to your design.');
+      };
+      reader.onerror = function(){
+        console.error('Unable to read uploaded artwork:', reader.error);
+        showToast('Unable to read that image. Try another file.', 'error');
       };
       reader.readAsDataURL(file);
     }
@@ -478,7 +952,10 @@
       const scale = Number(artScale.value) / 100;
       art.style.transform = `translate(-50%, -50%) scale(${scale})`;
     }
-    artScale.addEventListener('input', setArtScale);
+    artScale.addEventListener('input', function(){
+      setArtScale();
+      saveState();
+    });
     setArtScale();
 
     // Artwork controls
@@ -487,7 +964,9 @@
       art.style.top = '50%';
       artScale.value = 100;
       setArtScale();
+      saveState();
       console.log('Artwork reset to center');
+      showToast('Artwork centered.');
     });
     
     // Clear all functionality
@@ -509,11 +988,13 @@
       // Reset artwork controls
       artScale.value = 100;
       setArtScale();
+      saveState();
       
       // Hide upload sections and controls
       hideAllUploadSections();
       
       console.log('All content cleared - back to artwork type selection');
+      showToast('Design content cleared.');
     });
     
     // Updated artwork remove functionality
@@ -528,8 +1009,10 @@
       
       // Hide artwork controls but keep the upload section visible
       artworkControls.style.display = 'none';
+      saveState();
       
       console.log('Artwork removed');
+      showToast('Artwork removed.');
     });
 
     // Drag functionality for artwork
@@ -539,6 +1022,8 @@
     // Text controls - Main text input handler
     textContent.addEventListener('input', function() {
       const value = textContent.value.trim();
+      const addingText = !textLayer.textContent && !!value;
+      if (value) stopAutoSpin();
       textLayer.textContent = value;
       if (value) {
         textLayer.style.display = 'block';
@@ -551,6 +1036,8 @@
       } else {
         textLayer.style.display = 'none';
       }
+      saveState();
+      if (addingText) showToast('Text added to your design.');
       console.log('Text updated:', value);
     });
 
@@ -584,6 +1071,7 @@
         textLayer.style.padding = '0';
         textLayer.style.borderRadius = '0';
         textLayer.style.boxShadow = 'none';
+        textLayer.style.border = 'none';
       } else {
         // Convert hex to rgba for opacity
         const r = parseInt(bgColor.slice(1, 3), 16);
@@ -603,7 +1091,7 @@
             textLayer.style.padding = '6px 20px';
             textLayer.style.borderRadius = '0';
             textLayer.style.boxShadow = '0 2px 0 rgba(0,0,0,0.2), 0 4px 8px rgba(0,0,0,0.3)';
-            textLayer.style.position = 'relative';
+            textLayer.style.border = 'none';
             break;
           case 'badge':
             textLayer.style.padding = '6px 12px';
@@ -616,13 +1104,16 @@
             textLayer.style.padding = '4px 8px';
             textLayer.style.borderRadius = '0';
             textLayer.style.boxShadow = `0 0 20px ${bgRgba}, 0 0 40px ${bgRgba}`;
+            textLayer.style.border = 'none';
             break;
           default:
             textLayer.style.padding = '8px 12px';
             textLayer.style.borderRadius = '4px';
             textLayer.style.boxShadow = '0 2px 4px rgba(0,0,0,0.2)';
+            textLayer.style.border = 'none';
         }
       }
+      if (!restoringDesign) saveState();
     }
 
     // Individual text control handlers
@@ -772,6 +1263,7 @@
       textLayer.style.top = '50%';
       saveState();
       console.log('Text reset to center');
+      showToast('Text centered.');
     });
 
     // Full text reset: reset position and styling to defaults
@@ -791,13 +1283,16 @@
       updateTextStyle();
       saveState();
       console.log('Text fully reset to defaults');
+      showToast('Text style reset.');
     });
 
     textRemove.addEventListener('click', function() {
       textContent.value = '';
       textLayer.textContent = '';
       textLayer.style.display = 'none';
+      saveState();
       console.log('Text removed');
+      showToast('Text removed.');
     });
 
     // Drag functionality for text
@@ -817,45 +1312,69 @@
       });
     });
 
-    // Order button
-    orderBtn.addEventListener('click', function() {
-      const selectedOption = picker.options[picker.selectedIndex];
-      const productLabel = selectedOption ? selectedOption.textContent : 'T-Shirt';
+    function buildOrderDraft(){
+      const selectedProduct = getSelectedProduct();
+      const productLabel = selectedProduct.name || 'T-Shirt';
       const hasText = textContent.value.trim().length > 0;
-      const hasArtwork = art.style.display !== 'none' && !!art.src;
-      
-      // Price mapping
-      const prices = {
-        'T‑Shirt': 5000,
-        'Hoodie': 7000,
-        'Mug': 3000,
-        'Plate': 2500,
-        'Feather Flag': 25000,
-        'Banner': 20000
-      };
-      
-      const price = prices[productLabel] || 5000;
-      
-      const orderDraft = {
+      const hasArtwork = art.style.display !== 'none' && !!art.getAttribute('src');
+      const source = hasArtwork ? art.getAttribute('src') : '';
+      const safeArtworkSource = /^data:image\/(?:png|jpeg|webp);base64,/i.test(source) || /^https:\/\//i.test(source)
+        ? source
+        : null;
+      const estimate = updatePriceEstimate();
+      return {
         source: 'custom',
-        productId: null,
+        productId: selectedProduct.id,
         productName: productLabel,
         productLabel,
-        category: productLabel,
+        category: selectedProduct.category,
+        productImage:selectedProduct.imageUrl,
+        size:productSize.value,
+        quantity:estimate.quantity,
+        unitPrice:estimate.unitPrice,
         hasText,
         hasArtwork,
+        text:hasText ? textContent.value.trim() : '',
         tintHex: color.value,
-        image: hasArtwork ? art.src : null,
-        amount: price,
-        price: price
+        image: safeArtworkSource,
+        amount: estimate.total,
+        price: estimate.unitPrice
       };
-      
+    }
+
+    orderBtn.addEventListener('click', function() {
+      stopAutoSpin();
+      const draft = buildOrderDraft();
+      document.getElementById('summaryProduct').textContent = draft.productLabel;
+      const customization = [];
+      if (draft.hasText) customization.push('Custom text');
+      if (draft.hasArtwork) customization.push('Uploaded artwork');
+      document.getElementById('summaryCustomization').textContent = customization.length ? customization.join(' · ') : 'No custom artwork or text';
+      document.getElementById('summarySizeQuantity').textContent = `Size: ${draft.size} · Quantity: ${draft.quantity}`;
+      document.getElementById('summaryTotal').textContent = formatRwf(draft.amount);
+      orderSummaryDialog.showModal();
+    });
+
+    function closeOrderSummaryDialog(){
+      if (orderSummaryDialog.open) orderSummaryDialog.close();
+    }
+    closeOrderSummary.addEventListener('click', closeOrderSummaryDialog);
+    editDesignBtn.addEventListener('click', closeOrderSummaryDialog);
+    orderSummaryDialog.addEventListener('click', event => {
+      if (event.target === orderSummaryDialog) closeOrderSummaryDialog();
+    });
+    continueToCheckout.addEventListener('click', function(){
+      const draft = buildOrderDraft();
       try {
-        localStorage.setItem('orderDraft', JSON.stringify(orderDraft));
+        clearTimeout(persistTimer);
+        persistDesign(getState());
+        localStorage.setItem('orderDraft', JSON.stringify(draft));
+        showToast('Order estimate saved in this browser.');
+        closeOrderSummaryDialog();
         window.location.href = 'order.html';
-      } catch (e) {
-        console.error('Error saving order:', e);
-        alert('Error saving order. Please try again.');
+      } catch (error) {
+        console.error('Error saving order estimate:', error);
+        showToast('Unable to save the order estimate. Check browser storage and try again.', 'error');
       }
     });
 
@@ -863,6 +1382,7 @@
     function startDrag(e) {
       isDragging = true;
       dragTarget = e.target;
+      stopAutoSpin();
       
       // Get mouse/touch position
       const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
@@ -910,6 +1430,7 @@
     function stopDrag() {
       if (isDragging && dragTarget) {
         dragTarget.style.cursor = 'move';
+        saveState();
         console.log('Stopped dragging:', dragTarget === art ? 'artwork' : 'text');
       }
       isDragging = false;
@@ -930,8 +1451,12 @@
         console.log('Preview mode changed to:', mode);
         
         // Reset all buttons
-        previewButtons.forEach(b => b.classList.remove('active'));
+        previewButtons.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
         
         // Apply preview mode
         stage.className = stage.className.replace(/preview-\w+/g, '');
@@ -942,7 +1467,11 @@
     });
     
     // Set default preview mode
-    document.getElementById('previewNormal').classList.add('active');
+    const previewNormal = document.getElementById('previewNormal');
+    if (previewNormal) {
+      previewNormal.classList.add('active');
+      previewNormal.setAttribute('aria-pressed', 'true');
+    }
     
     
     
@@ -1018,6 +1547,7 @@
         const sel = textSuggestionSelect.options[textSuggestionSelect.selectedIndex];
         const text = textSuggestionSelect.value;
         if (!text) return;
+        stopAutoSpin();
         textContent.value = text;
         textLayer.textContent = text;
         textLayer.style.display = 'block';
@@ -1037,12 +1567,12 @@
       // Ctrl/Cmd + Z for undo (if we had undo system)
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
         e.preventDefault();
-        console.log('Undo shortcut pressed (not implemented)');
+        undo();
       }
       // Ctrl/Cmd + Shift + Z for redo
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && e.shiftKey) {
         e.preventDefault();
-        console.log('Redo shortcut pressed (not implemented)');
+        redo();
       }
       // Delete key to remove selected element (future feature)
       if (e.key === 'Delete' && dragTarget) {

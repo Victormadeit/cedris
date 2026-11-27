@@ -14,13 +14,13 @@
       <img src="logo.png" alt="Cedris logo" class="logo" />
       <span>Cedris</span>
     </a>
-    <nav class="site-nav">
+    <nav class="site-nav" aria-label="Main navigation">
       <a href="index.html">Home</a>
       <a href="designs.html">Our Designs</a>
       <a href="design-yourself.html">Design For Yourself</a>
       <a href="about.html">About Us</a>
       <a href="contact.html" class="active">Contact Us</a>
-      <button class="theme-toggle" id="themeToggle">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme" aria-pressed="false">
         <span class="theme-icon">🌙</span>
         <span class="theme-text">Dark</span>
       </button>
@@ -30,29 +30,23 @@
   <main class="page">
     <section class="section">
       <h1>Contact Us</h1>
-      <p class="muted">Have questions or want a quote? Send us a message and we’ll get back to you.</p>
+      <p class="muted">Questions or quote requests? Send us a message or contact us through one of our social channels below.</p>
     </section>
 
     <section class="card section">
-      <form class="form" id="contactForm">
-        <div>
-          <label>Name</label>
-          <input class="input" type="text" name="name" placeholder="Your name" required />
-        </div>
-        <div>
-          <label>Email</label>
-          <input class="input" type="email" name="email" placeholder="you@example.com" required />
-        </div>
-        <div>
-          <label>Message</label>
-          <textarea name="message" placeholder="How can we help?" required></textarea>
-        </div>
+      <h2>Send us a message</h2>
+      <p class="muted">Your message will be saved for the Cedris team to review.</p>
+      <form class="form contact-form" id="messageForm">
+        <div><label for="messageName">Name</label><input class="input" id="messageName" name="name" autocomplete="name" maxlength="160" required /></div>
+        <div><label for="messageEmail">Email</label><input class="input" id="messageEmail" name="email" type="email" autocomplete="email" maxlength="320" required /></div>
+        <div><label for="messageSubject">Subject</label><input class="input" id="messageSubject" name="subject" maxlength="200" required /></div>
+        <div><label for="messageBody">Message</label><textarea id="messageBody" name="message" maxlength="5000" required></textarea></div>
         <button class="btn primary" type="submit">Send message</button>
-        <p id="contactStatus" class="muted"></p>
+        <p class="contact-status" id="messageStatus" role="status" aria-live="polite"></p>
       </form>
     </section>
 
-    <section class="card section">
+    <section class="card section" id="socialLinks">
       <h2>Reach us</h2>
       <p class="muted">We’re online — follow or DM us. Our handles are natural variations of <strong>cedrissolutions</strong>.</p>
       <div class="socials">
@@ -75,20 +69,156 @@
       </div>
       <p class="muted"><strong>Emergency only:</strong> If you have an emergency issue, reach us at <a href="tel:+250789707757">+250 789 707 757</a>.</p>
     </section>
+
+    <section class="card section" id="reviews">
+      <h2>Customer reviews</h2>
+      <p class="muted">Approved customer comments and product reviews.</p>
+      <div class="review-list" id="reviewList" aria-live="polite">
+        <p class="muted" id="reviewLoadStatus">Loading approved reviews…</p>
+      </div>
+      <hr />
+      <h3>Leave a review</h3>
+      <p class="muted">Reviews are checked by the Cedris team before they appear publicly.</p>
+      <form class="form contact-form" id="commentForm">
+        <div><label for="commentProduct">Product</label><input class="input" id="commentProduct" maxlength="160" required /></div>
+        <div><label for="commentName">Your name</label><input class="input" id="commentName" maxlength="120" required /></div>
+        <div>
+          <label for="commentRating">Rating</label>
+          <select class="input" id="commentRating" required>
+            <option value="">Choose a rating</option>
+            <option value="5">5 — Excellent</option>
+            <option value="4">4 — Great</option>
+            <option value="3">3 — Good</option>
+            <option value="2">2 — Fair</option>
+            <option value="1">1 — Poor</option>
+          </select>
+        </div>
+        <div><label for="commentText">Review</label><textarea id="commentText" maxlength="2000" required></textarea></div>
+        <button class="btn primary" type="submit">Submit review</button>
+        <p class="contact-status" id="commentStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <p>© <span id="year"></span> Cedris. All rights reserved.</p>
+    <p>© 2027 Cedris. All rights reserved.</p>
   </footer>
 
   <script src="theme.js"></script>
+  <script src="supabase-config.js"></script>
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-    const form = document.getElementById('contactForm');
-    const status = document.getElementById('contactStatus');
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      status.textContent = 'Thanks! Your message has been recorded locally.';
+    const messageForm = document.getElementById('messageForm');
+    const messageStatus = document.getElementById('messageStatus');
+    const commentForm = document.getElementById('commentForm');
+    const commentStatus = document.getElementById('commentStatus');
+    const reviewList = document.getElementById('reviewList');
+    const reviewLoadStatus = document.getElementById('reviewLoadStatus');
+
+    function setFormStatus(element, message, isError) {
+      element.textContent = message;
+      element.classList.toggle('is-error', Boolean(isError));
+    }
+
+    messageForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const button = messageForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      setFormStatus(messageStatus, 'Sending…');
+      try {
+        const client = await window.cedrisSupabaseReady;
+        if (!client) throw new Error('The message service is unavailable. Please use one of our social channels.');
+        const { error } = await client.from('messages').insert({
+          name: document.getElementById('messageName').value.trim(),
+          email: document.getElementById('messageEmail').value.trim(),
+          subject: document.getElementById('messageSubject').value.trim(),
+          message: document.getElementById('messageBody').value.trim()
+        });
+        if (error) throw error;
+        messageForm.reset();
+        setFormStatus(messageStatus, 'Your message was saved for Cedris to review in the owner dashboard.');
+      } catch (error) {
+        console.error('Unable to send contact message:', error);
+        setFormStatus(messageStatus, `Unable to send your message: ${error.message || 'Please try again.'}`, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    async function loadApprovedReviews() {
+      const client = await window.cedrisSupabaseReady;
+      if (!client) {
+        reviewLoadStatus.textContent = 'Reviews are temporarily unavailable.';
+        return;
+      }
+      const { data, error } = await client.from('comments')
+        .select('id,product_name,author_name,rating,comment_text,created_at')
+        .eq('approved', true)
+        .order('created_at', { ascending: false })
+        .limit(24);
+      if (error) {
+        console.error('Unable to load customer reviews:', error);
+        reviewLoadStatus.textContent = 'Reviews could not be loaded right now.';
+        return;
+      }
+      reviewList.replaceChildren();
+      if (!data.length) {
+        reviewList.appendChild(Object.assign(document.createElement('p'), {
+          className: 'muted',
+          textContent: 'No approved reviews yet. Be the first to share your experience.'
+        }));
+        return;
+      }
+      data.forEach(review => {
+        const card = document.createElement('article');
+        card.className = 'review-card';
+        const header = document.createElement('div');
+        header.className = 'review-card-heading';
+        const title = document.createElement('h3');
+        title.textContent = review.product_name;
+        const rating = document.createElement('span');
+        rating.className = 'review-rating';
+        rating.setAttribute('aria-label', `${review.rating} out of 5 stars`);
+        rating.textContent = `${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}`;
+        header.append(title, rating);
+        const comment = document.createElement('p');
+        comment.textContent = review.comment_text;
+        const author = document.createElement('p');
+        author.className = 'muted-small';
+        const date = new Date(review.created_at);
+        author.textContent = `By ${review.author_name}${Number.isNaN(date.getTime()) ? '' : ` · ${date.toLocaleDateString()}`}`;
+        card.append(header, comment, author);
+        reviewList.appendChild(card);
+      });
+    }
+
+    commentForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const button = commentForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      setFormStatus(commentStatus, 'Submitting for review…');
+      try {
+        const client = await window.cedrisSupabaseReady;
+        if (!client) throw new Error('The review service is unavailable. Please try again later.');
+        const { error } = await client.from('comments').insert({
+          product_name: document.getElementById('commentProduct').value.trim(),
+          author_name: document.getElementById('commentName').value.trim(),
+          rating: Number(document.getElementById('commentRating').value),
+          comment_text: document.getElementById('commentText').value.trim()
+        });
+        if (error) throw error;
+        commentForm.reset();
+        setFormStatus(commentStatus, 'Thanks! Your review was submitted and will appear after moderation.');
+      } catch (error) {
+        console.error('Unable to submit customer review:', error);
+        setFormStatus(commentStatus, `Unable to submit your review: ${error.message || 'Please try again.'}`, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    loadApprovedReviews().catch(error => {
+      console.error('Unable to initialize customer reviews:', error);
+      reviewLoadStatus.textContent = 'Reviews could not be loaded right now.';
     });
   </script>
 </body>

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Cedris — Owner Dashboard</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <script>(function(){try{var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('theme-init');}catch(e){document.documentElement.classList.add('theme-init');}})();</script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="Cedris logo" class="logo" />
+      <span>Cedris owner</span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Storefront</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme" aria-pressed="false">
+        <span class="theme-icon">🌙</span>
+        <span class="theme-text">Dark</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="page admin-page">
+    <section class="card admin-login" id="loginPanel">
+      <p class="admin-eyebrow">CEDRIS OWNER ACCESS</p>
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in with the owner account to manage store data.</p>
+      <form class="form admin-form" id="loginForm">
+        <div>
+          <label for="loginEmail">Email</label>
+          <input class="input" type="email" id="loginEmail" autocomplete="username" required />
+        </div>
+        <div>
+          <label for="loginPassword">Password</label>
+          <input class="input" type="password" id="loginPassword" autocomplete="current-password" required />
+        </div>
+        <button class="btn primary" type="submit" id="loginButton">Sign in</button>
+        <p class="admin-status" id="loginStatus" role="status" aria-live="polite"></p>
+      </form>
+      <p class="muted-small">Admin access requires the server-managed <code>app_metadata.role = admin</code> claim.</p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="admin-heading">
+        <div>
+          <p class="admin-eyebrow">STORE MANAGEMENT</p>
+          <h1>Owner dashboard</h1>
+          <p class="muted">Signed in as <span id="adminIdentity"></span></p>
+        </div>
+        <button class="btn" type="button" id="logoutButton">Log out</button>
+      </div>
+
+      <nav class="admin-tabs" role="tablist" aria-label="Dashboard sections">
+        <button class="admin-tab active" type="button" role="tab" id="ordersTab" aria-selected="true" aria-controls="ordersPanel" data-panel="ordersPanel">
+          Orders <span class="admin-badge" id="ordersBadge">0</span>
+        </button>
+        <button class="admin-tab" type="button" role="tab" id="productsTab" aria-selected="false" aria-controls="productsPanel" data-panel="productsPanel">
+          Products <span class="admin-badge" id="productsBadge">0</span>
+        </button>
+        <button class="admin-tab" type="button" role="tab" id="messagesTab" aria-selected="false" aria-controls="messagesPanel" data-panel="messagesPanel">
+          Messages &amp; Comments <span class="admin-badge" id="messagesBadge">0</span>
+        </button>
+      </nav>
+      <p class="admin-status" id="dashboardStatus" role="status" aria-live="polite"></p>
+
+      <section class="card admin-panel" id="ordersPanel" role="tabpanel" aria-labelledby="ordersTab">
+        <div class="admin-panel-heading">
+          <div>
+            <h2>Customer orders</h2>
+            <p class="muted">Review requests and update their fulfilment status.</p>
+          </div>
+          <button class="btn" type="button" data-refresh="orders">Refresh</button>
+        </div>
+        <p class="admin-status" id="ordersStatus" role="status" aria-live="polite"></p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Customer</th><th>Design</th><th>Estimate</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card admin-panel" id="productsPanel" role="tabpanel" aria-labelledby="productsTab" hidden>
+        <div class="admin-panel-heading">
+          <div>
+            <h2>Products</h2>
+            <p class="muted">Publish products and manage the storefront catalog.</p>
+          </div>
+          <button class="btn" type="button" data-refresh="products">Refresh</button>
+        </div>
+        <div class="admin-product-layout">
+          <form class="form admin-form admin-product-form" id="productForm">
+            <h3>Add a product</h3>
+            <div><label for="productName">Name</label><input class="input" id="productName" maxlength="160" required /></div>
+            <div><label for="productCategory">Category</label><input class="input" id="productCategory" maxlength="80" placeholder="T-Shirt, Mug, Hoodie…" required /></div>
+            <div><label for="productPrice">Price (RWF)</label><input class="input" type="number" id="productPrice" min="0" step="1" required /></div>
+            <div><label for="productFront">Front PNG</label><input class="input" type="file" id="productFront" accept="image/png" required /></div>
+            <div><label for="productBack">Back PNG (optional)</label><input class="input" type="file" id="productBack" accept="image/png" /></div>
+            <button class="btn primary" type="submit" id="addProductButton">Publish product</button>
+            <p class="admin-status" id="productFormStatus" role="status" aria-live="polite"></p>
+          </form>
+          <aside class="admin-note">
+            <strong>Image requirements</strong>
+            <p class="muted">PNG only, maximum 10 MB per image. Product images are public so they can be shown in the storefront.</p>
+          </aside>
+        </div>
+        <p class="admin-status" id="productsStatus" role="status" aria-live="polite"></p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Image</th><th>Product</th><th>Category</th><th>Price</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody id="productsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card admin-panel" id="messagesPanel" role="tabpanel" aria-labelledby="messagesTab" hidden>
+        <div class="admin-panel-heading">
+          <div>
+            <h2>Messages</h2>
+            <p class="muted">Customer inquiries submitted through the contact page.</p>
+          </div>
+          <button class="btn" type="button" data-refresh="messages">Refresh</button>
+        </div>
+        <p class="admin-status" id="messagesStatus" role="status" aria-live="polite"></p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>From</th><th>Subject</th><th>Message</th><th>Received</th><th>Actions</th></tr></thead>
+            <tbody id="messagesBody"></tbody>
+          </table>
+        </div>
+
+        <div class="admin-panel-heading admin-comments-heading">
+          <div>
+            <h2>Reviews &amp; comments</h2>
+            <p class="muted">Only approved reviews appear publicly.</p>
+          </div>
+        </div>
+        <p class="admin-status" id="commentsStatus" role="status" aria-live="polite"></p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Product</th><th>Customer</th><th>Rating</th><th>Comment</th><th>Submitted</th><th>Actions</th></tr></thead>
+            <tbody id="commentsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog class="summary-dialog" id="productEditDialog" aria-labelledby="productEditTitle">
+    <form class="summary-dialog-content admin-form" id="productEditForm">
+      <button class="btn dialog-close" type="button" id="closeProductEdit" aria-label="Close product editor">Close</button>
+      <p class="admin-eyebrow">CATALOG</p>
+      <h2 id="productEditTitle">Edit product</h2>
+      <input type="hidden" id="editProductId" />
+      <div><label for="editProductName">Name</label><input class="input" id="editProductName" maxlength="160" required /></div>
+      <div><label for="editProductCategory">Category</label><input class="input" id="editProductCategory" maxlength="80" required /></div>
+      <div><label for="editProductPrice">Price (RWF)</label><input class="input" type="number" id="editProductPrice" min="0" step="1" required /></div>
+      <div><label for="editProductFront">Replace front PNG (optional)</label><input class="input" type="file" id="editProductFront" accept="image/png" /></div>
+      <div><label for="editProductBack">Replace back PNG (optional)</label><input class="input" type="file" id="editProductBack" accept="image/png" /></div>
+      <button class="btn primary" type="submit" id="saveProductButton">Save changes</button>
+      <p class="admin-status" id="editProductStatus" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <footer class="site-footer"><p>© 2027 Cedris. All rights reserved.</p></footer>
+  <script src="theme.js"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    (async function () {
+      const loginPanel = document.getElementById('loginPanel');
+      const dashboard = document.getElementById('dashboard');
+      const loginForm = document.getElementById('loginForm');
+      const loginStatus = document.getElementById('loginStatus');
+      const dashboardStatus = document.getElementById('dashboardStatus');
+      const productEditDialog = document.getElementById('productEditDialog');
+      const orderStatuses = ['Pending', 'Processing', 'Shipped', 'Delivered'];
+      let client = null;
+      let currentAdminId = null;
+      let products = [];
+
+      function setStatus(element, message, isError) {
+        element.textContent = message || '';
+        element.classList.toggle('is-error', Boolean(isError));
+      }
+
+      function element(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        if (className) node.className = className;
+        return node;
+      }
+
+      function cell(row, value, className) {
+        const node = element('td', value, className);
+        row.appendChild(node);
+        return node;
+      }
+
+      function actionButton(label, action, callback) {
+        const button = element('button', label, 'btn admin-action');
+        button.type = 'button';
+        button.addEventListener('click', callback);
+        if (action) button.classList.add(action);
+        return button;
+      }
+
+      function setEmptyRow(body, columnCount, message) {
+        const row = document.createElement('tr');
+        const item = element('td', message);
+        item.colSpan = columnCount;
+        item.className = 'admin-empty';
+        row.appendChild(item);
+        body.replaceChildren(row);
+      }
+
+      function formatDate(value) {
+        if (!value) return '—';
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+      }
+
+      function formatRwf(value) {
+        const amount = Number(value);
+        return Number.isFinite(amount) ? `RWF ${amount.toLocaleString('en-US')}` : '—';
+      }
+
+      async function fetchAllRows(table, columns) {
+        const pageSize = 500;
+        const rows = [];
+        for (let start = 0; ; start += pageSize) {
+          const { data, error } = await client.from(table)
+            .select(columns)
+            .order('created_at', { ascending: false })
+            .range(start, start + pageSize - 1);
+          if (error) throw error;
+          rows.push(...data);
+          if (data.length < pageSize) return rows;
+        }
+      }
+
+      async function refreshBadges() {
+        const [orders, productRows, unreadMessages, pendingComments] = await Promise.all([
+          client.from('orders').select('id', { count: 'exact', head: true }),
+          client.from('products').select('id', { count: 'exact', head: true }),
+          client.from('messages').select('id', { count: 'exact', head: true }).eq('is_read', false),
+          client.from('comments').select('id', { count: 'exact', head: true }).eq('approved', false)
+        ]);
+        const failed = [orders, productRows, unreadMessages, pendingComments].find(result => result.error);
+        if (failed) throw failed.error;
+        document.getElementById('ordersBadge').textContent = String(orders.count || 0);
+        document.getElementById('productsBadge').textContent = String(productRows.count || 0);
+        document.getElementById('messagesBadge').textContent = String((unreadMessages.count || 0) + (pendingComments.count || 0));
+      }
+
+      async function loadOrders() {
+        const status = document.getElementById('ordersStatus');
+        const body = document.getElementById('ordersBody');
+        setStatus(status, 'Loading orders…');
+        let data;
+        try {
+          data = await fetchAllRows('orders', 'id,customer_name,customer_contact,product_name,size,quantity,custom_text,custom_image_url,total_price,status,created_at');
+        } catch (error) {
+          console.error('Unable to load orders:', error);
+          setStatus(status, `Unable to load orders: ${error.message}`, true);
+          return;
+        }
+        setStatus(status, '');
+        if (!data.length) {
+          setEmptyRow(body, 6, 'No orders have been submitted yet.');
+          return;
+        }
+        body.replaceChildren();
+        data.forEach(order => {
+          const row = document.createElement('tr');
+          const customer = element('td');
+          customer.append(element('strong', order.customer_name));
+          customer.append(element('span', order.customer_contact, 'admin-secondary'));
+          row.appendChild(customer);
+
+          const design = element('td');
+          design.append(element('strong', order.product_name));
+          design.append(element('span', `${order.size || 'Standard'} · Qty ${order.quantity}`, 'admin-secondary'));
+          if (order.custom_text) design.append(element('span', `Text: ${order.custom_text}`, 'admin-secondary'));
+          if (order.custom_image_url) {
+            const artwork = element('span', 'Artwork attached', 'admin-secondary');
+            if (order.custom_image_url.startsWith('data:image/png;base64,') ||
+                order.custom_image_url.startsWith('data:image/jpeg;base64,') ||
+                order.custom_image_url.startsWith('data:image/webp;base64,')) {
+              const image = element('img');
+              image.src = order.custom_image_url;
+              image.alt = 'Customer artwork';
+              image.className = 'admin-order-art';
+              artwork.appendChild(image);
+            }
+            design.appendChild(artwork);
+          }
+          row.appendChild(design);
+          cell(row, formatRwf(order.total_price));
+          cell(row, formatDate(order.created_at));
+
+          const statusCell = element('td');
+          const select = element('select');
+          select.className = 'input admin-status-select';
+          select.setAttribute('aria-label', `Status for ${order.product_name} order`);
+          orderStatuses.forEach(value => {
+            const option = element('option', value);
+            option.value = value;
+            select.appendChild(option);
+          });
+          select.value = orderStatuses.includes(order.status) ? order.status : 'Pending';
+          select.addEventListener('change', async function () {
+            select.disabled = true;
+            const { error: updateError } = await client.from('orders').update({ status: select.value }).eq('id', order.id);
+            if (updateError) {
+              console.error('Unable to update order status:', updateError);
+              setStatus(status, `Unable to update order: ${updateError.message}`, true);
+              select.value = order.status;
+            } else {
+              order.status = select.value;
+              setStatus(status, 'Order status updated.');
+            }
+            select.disabled = false;
+          });
+          statusCell.appendChild(select);
+          row.appendChild(statusCell);
+
+          const actions = element('td');
+          actions.appendChild(actionButton('Delete', 'danger', async function () {
+            if (!window.confirm(`Delete the order from ${order.customer_name}? This cannot be undone.`)) return;
+            const { error: deleteError } = await client.from('orders').delete().eq('id', order.id);
+            if (deleteError) {
+              console.error('Unable to delete order:', deleteError);
+              setStatus(status, `Unable to delete order: ${deleteError.message}`, true);
+              return;
+            }
+            await loadOrders();
+            await refreshBadges();
+          }));
+          row.appendChild(actions);
+          body.appendChild(row);
+        });
+      }
+
+      async function uploadProductImage(file) {
+        if (!file) return null;
+        if (file.type !== 'image/png') throw new Error('Choose a PNG image.');
+        if (file.size > 10485760) throw new Error('PNG images must be 10 MB or smaller.');
+        const uniquePart = window.crypto && typeof window.crypto.randomUUID === 'function'
+          ? window.crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const path = `${currentAdminId || 'products'}/${uniquePart}.png`;
+        const { error } = await client.storage.from('product-images').upload(path, file, {
+          contentType: 'image/png',
+          upsert: false
+        });
+        if (error) throw error;
+        const { data } = client.storage.from('product-images').getPublicUrl(path);
+        return data.publicUrl;
+      }
+
+      async function removeProductImages(urls) {
+        const bucketPrefix = `${new URL(window.cedrisSupabaseUrl).origin}/storage/v1/object/public/product-images/`;
+        const paths = urls.filter(url => typeof url === 'string' && url.startsWith(bucketPrefix))
+          .map(url => decodeURIComponent(url.slice(bucketPrefix.length)));
+        if (!paths.length) return;
+        const { error } = await client.storage.from('product-images').remove(paths);
+        if (error) throw error;
+      }
+
+      async function loadProducts() {
+        const status = document.getElementById('productsStatus');
+        const body = document.getElementById('productsBody');
+        setStatus(status, 'Loading products…');
+        let data;
+        try {
+          data = await fetchAllRows('products', 'id,name,category,price,image_url,back_image_url,created_at');
+        } catch (error) {
+          console.error('Unable to load products:', error);
+          setStatus(status, `Unable to load products: ${error.message}`, true);
+          return;
+        }
+        products = data;
+        setStatus(status, '');
+        if (!data.length) {
+          setEmptyRow(body, 6, 'No products have been published yet.');
+          return;
+        }
+        body.replaceChildren();
+        data.forEach(product => {
+          const row = document.createElement('tr');
+          const imageCell = element('td');
+          const image = element('img');
+          image.src = product.image_url;
+          image.alt = `${product.name} front`;
+          image.loading = 'lazy';
+          image.className = 'admin-product-thumb';
+          imageCell.appendChild(image);
+          if (product.back_image_url) imageCell.append(element('span', 'Front + back', 'admin-secondary'));
+          row.appendChild(imageCell);
+          cell(row, product.name);
+          cell(row, product.category);
+          cell(row, formatRwf(product.price));
+          cell(row, formatDate(product.created_at));
+          const actions = element('td');
+          actions.appendChild(actionButton('Edit', '', function () {
+            document.getElementById('editProductId').value = product.id;
+            document.getElementById('editProductName').value = product.name;
+            document.getElementById('editProductCategory').value = product.category;
+            document.getElementById('editProductPrice').value = String(product.price);
+            document.getElementById('editProductFront').value = '';
+            document.getElementById('editProductBack').value = '';
+            setStatus(document.getElementById('editProductStatus'), '');
+            productEditDialog.showModal();
+          }));
+          actions.appendChild(actionButton('Delete', 'danger', async function () {
+            if (!window.confirm(`Delete ${product.name} from the catalog?`)) return;
+            const { error: deleteError } = await client.from('products').delete().eq('id', product.id);
+            if (deleteError) {
+              console.error('Unable to delete product:', deleteError);
+              setStatus(status, `Unable to delete product: ${deleteError.message}`, true);
+              return;
+            }
+            let cleanupWarning = '';
+            try {
+              await removeProductImages([product.image_url, product.back_image_url]);
+            } catch (cleanupError) {
+              console.error('Product was deleted, but its storage cleanup failed:', cleanupError);
+              cleanupWarning = `Product deleted, but image cleanup failed: ${cleanupError.message}`;
+            }
+            await loadProducts();
+            await refreshBadges();
+            if (cleanupWarning) setStatus(status, cleanupWarning, true);
+          }));
+          row.appendChild(actions);
+          body.appendChild(row);
+        });
+      }
+
+      async function loadMessagesAndComments() {
+        const messageStatus = document.getElementById('messagesStatus');
+        const messageBody = document.getElementById('messagesBody');
+        const commentStatus = document.getElementById('commentsStatus');
+        const commentBody = document.getElementById('commentsBody');
+        setStatus(messageStatus, 'Loading messages…');
+        setStatus(commentStatus, 'Loading comments…');
+        const [messagesResult, commentsResult] = await Promise.allSettled([
+          fetchAllRows('messages', 'id,name,email,subject,message,is_read,created_at'),
+          fetchAllRows('comments', 'id,product_name,author_name,rating,comment_text,approved,created_at')
+        ]);
+        if (messagesResult.status === 'rejected') {
+          console.error('Unable to load messages:', messagesResult.reason);
+          setStatus(messageStatus, `Unable to load messages: ${messagesResult.reason.message}`, true);
+        } else {
+          setStatus(messageStatus, '');
+          if (!messagesResult.value.length) setEmptyRow(messageBody, 5, 'No messages have been received.');
+          else {
+            messageBody.replaceChildren();
+            messagesResult.value.forEach(message => {
+              const row = document.createElement('tr');
+              const sender = element('td');
+              sender.append(element('strong', message.name));
+              sender.append(element('a', message.email, 'admin-secondary'));
+              sender.lastChild.href = `mailto:${encodeURIComponent(message.email)}`;
+              row.appendChild(sender);
+              cell(row, message.subject);
+              cell(row, message.message, 'admin-message-text');
+              cell(row, formatDate(message.created_at));
+              const actions = element('td');
+              actions.appendChild(actionButton(message.is_read ? 'Mark unread' : 'Mark read', '', async function () {
+                const { error } = await client.from('messages').update({ is_read: !message.is_read }).eq('id', message.id);
+                if (error) {
+                  console.error('Unable to update message:', error);
+                  setStatus(messageStatus, `Unable to update message: ${error.message}`, true);
+                  return;
+                }
+                await loadMessagesAndComments();
+                await refreshBadges();
+              }));
+              actions.appendChild(actionButton('Delete', 'danger', async function () {
+                if (!window.confirm(`Delete the message from ${message.name}?`)) return;
+                const { error } = await client.from('messages').delete().eq('id', message.id);
+                if (error) {
+                  console.error('Unable to delete message:', error);
+                  setStatus(messageStatus, `Unable to delete message: ${error.message}`, true);
+                  return;
+                }
+                await loadMessagesAndComments();
+                await refreshBadges();
+              }));
+              row.appendChild(actions);
+              messageBody.appendChild(row);
+            });
+          }
+        }
+
+        if (commentsResult.status === 'rejected') {
+          console.error('Unable to load comments:', commentsResult.reason);
+          setStatus(commentStatus, `Unable to load comments: ${commentsResult.reason.message}`, true);
+        } else {
+          setStatus(commentStatus, '');
+          if (!commentsResult.value.length) setEmptyRow(commentBody, 6, 'No customer comments have been submitted.');
+          else {
+            commentBody.replaceChildren();
+            commentsResult.value.forEach(comment => {
+              const row = document.createElement('tr');
+              cell(row, comment.product_name);
+              cell(row, comment.author_name);
+              cell(row, `${comment.rating}/5`);
+              cell(row, comment.comment_text, 'admin-message-text');
+              cell(row, formatDate(comment.created_at));
+              const actions = element('td');
+              actions.appendChild(actionButton(comment.approved ? 'Unapprove' : 'Approve', '', async function () {
+                const { error } = await client.from('comments').update({ approved: !comment.approved }).eq('id', comment.id);
+                if (error) {
+                  console.error('Unable to moderate comment:', error);
+                  setStatus(commentStatus, `Unable to moderate comment: ${error.message}`, true);
+                  return;
+                }
+                await loadMessagesAndComments();
+                await refreshBadges();
+              }));
+              actions.appendChild(actionButton('Delete', 'danger', async function () {
+                if (!window.confirm('Delete this customer comment?')) return;
+                const { error } = await client.from('comments').delete().eq('id', comment.id);
+                if (error) {
+                  console.error('Unable to delete comment:', error);
+                  setStatus(commentStatus, `Unable to delete comment: ${error.message}`, true);
+                  return;
+                }
+                await loadMessagesAndComments();
+                await refreshBadges();
+              }));
+              row.appendChild(actions);
+              commentBody.appendChild(row);
+            });
+          }
+        }
+      }
+
+      async function refreshDashboard() {
+        const results = await Promise.allSettled([
+          loadOrders(),
+          loadProducts(),
+          loadMessagesAndComments(),
+          refreshBadges()
+        ]);
+        const rejected = results.find(result => result.status === 'rejected');
+        if (rejected) {
+          console.error('Unable to refresh dashboard counts:', rejected.reason);
+          setStatus(dashboardStatus, `Some dashboard data could not be refreshed: ${rejected.reason.message || rejected.reason}`, true);
+        } else {
+          setStatus(dashboardStatus, '');
+        }
+      }
+
+      function setActivePanel(panelId) {
+        document.querySelectorAll('.admin-tab').forEach(tab => {
+          const selected = tab.dataset.panel === panelId;
+          tab.classList.toggle('active', selected);
+          tab.setAttribute('aria-selected', String(selected));
+        });
+        document.querySelectorAll('.admin-panel').forEach(panel => {
+          panel.hidden = panel.id !== panelId;
+        });
+      }
+
+      async function activateAdmin(session) {
+        if (!session) {
+          currentAdminId = null;
+          dashboard.hidden = true;
+          loginPanel.hidden = false;
+          return;
+        }
+        const user = session.user;
+        if (user.app_metadata?.role !== 'admin') {
+          currentAdminId = null;
+          dashboard.hidden = true;
+          loginPanel.hidden = false;
+          await client.auth.signOut();
+          setStatus(loginStatus, 'This account does not have the Cedris admin role.', true);
+          return;
+        }
+        if (currentAdminId === user.id && !dashboard.hidden) return;
+        currentAdminId = user.id;
+        document.getElementById('adminIdentity').textContent = user.email || 'Owner';
+        loginPanel.hidden = true;
+        dashboard.hidden = false;
+        setActivePanel('ordersPanel');
+        await refreshDashboard();
+      }
+
+      loginForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const button = document.getElementById('loginButton');
+        button.disabled = true;
+        setStatus(loginStatus, 'Signing in…');
+        try {
+          client = await window.cedrisSupabaseReady;
+          if (!client) throw new Error('The Supabase client could not be loaded. Check your connection and try again.');
+          const { data, error } = await client.auth.signInWithPassword({
+            email: document.getElementById('loginEmail').value.trim(),
+            password: document.getElementById('loginPassword').value
+          });
+          if (error) throw error;
+          await activateAdmin(data.session);
+        } catch (error) {
+          console.error('Owner sign-in failed:', error);
+          setStatus(loginStatus, error.message || 'Unable to sign in.', true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      document.getElementById('logoutButton').addEventListener('click', async function () {
+        if (!client) return;
+        const { error } = await client.auth.signOut();
+        if (error) {
+          console.error('Unable to sign out:', error);
+          setStatus(dashboardStatus, `Unable to sign out: ${error.message}`, true);
+        } else {
+          currentAdminId = null;
+          dashboard.hidden = true;
+          loginPanel.hidden = false;
+          setStatus(loginStatus, 'You have been signed out.');
+        }
+      });
+
+      document.querySelectorAll('.admin-tab').forEach(tab => {
+        tab.addEventListener('click', function () {
+          setActivePanel(tab.dataset.panel);
+        });
+      });
+      document.querySelectorAll('[data-refresh]').forEach(button => {
+        button.addEventListener('click', async function () {
+          const target = button.dataset.refresh;
+          if (target === 'orders') await loadOrders();
+          else if (target === 'products') await loadProducts();
+          else await loadMessagesAndComments();
+          await refreshBadges();
+        });
+      });
+
+      document.getElementById('productForm').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const button = document.getElementById('addProductButton');
+        const status = document.getElementById('productFormStatus');
+        button.disabled = true;
+        setStatus(status, 'Uploading product images…');
+        const uploadedUrls = [];
+        try {
+          client = client || await window.cedrisSupabaseReady;
+          if (!client) throw new Error('Supabase is unavailable. Check your connection and try again.');
+          const front = document.getElementById('productFront').files[0];
+          const back = document.getElementById('productBack').files[0];
+          const imageUrl = await uploadProductImage(front);
+          uploadedUrls.push(imageUrl);
+          const backImageUrl = back ? await uploadProductImage(back) : null;
+          if (backImageUrl) uploadedUrls.push(backImageUrl);
+          const product = {
+            name: document.getElementById('productName').value.trim(),
+            category: document.getElementById('productCategory').value.trim(),
+            price: Number(document.getElementById('productPrice').value),
+            image_url: imageUrl,
+            back_image_url: backImageUrl
+          };
+          const { error } = await client.from('products').insert(product);
+          if (error) throw error;
+          this.reset();
+          setStatus(status, 'Product published.');
+          await loadProducts();
+          await refreshBadges();
+        } catch (error) {
+          console.error('Unable to publish product:', error);
+          let cleanupMessage = '';
+          try {
+            await removeProductImages(uploadedUrls);
+          } catch (cleanupError) {
+            console.error('Unable to clean up an incomplete product upload:', cleanupError);
+            cleanupMessage = ` Image cleanup also failed: ${cleanupError.message}`;
+          }
+          setStatus(status, `${error.message || 'Unable to publish product.'}${cleanupMessage}`, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      document.getElementById('closeProductEdit').addEventListener('click', function () {
+        productEditDialog.close();
+      });
+      document.getElementById('productEditForm').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const button = document.getElementById('saveProductButton');
+        const status = document.getElementById('editProductStatus');
+        button.disabled = true;
+        setStatus(status, 'Saving changes…');
+        const uploadedUrls = [];
+        let cleanupWarning = '';
+        try {
+          const id = document.getElementById('editProductId').value;
+          const current = products.find(product => product.id === id);
+          if (!current) throw new Error('This product is no longer available. Refresh the list.');
+          const front = document.getElementById('editProductFront').files[0];
+          const back = document.getElementById('editProductBack').files[0];
+          const imageUrl = front ? await uploadProductImage(front) : current.image_url;
+          if (front) uploadedUrls.push(imageUrl);
+          const backImageUrl = back ? await uploadProductImage(back) : current.back_image_url;
+          if (back) uploadedUrls.push(backImageUrl);
+          const update = {
+            name: document.getElementById('editProductName').value.trim(),
+            category: document.getElementById('editProductCategory').value.trim(),
+            price: Number(document.getElementById('editProductPrice').value),
+            image_url: imageUrl,
+            back_image_url: backImageUrl
+          };
+          const { error } = await client.from('products').update(update).eq('id', id);
+          if (error) throw error;
+          try {
+            await removeProductImages([
+              front ? current.image_url : null,
+              back ? current.back_image_url : null
+            ]);
+          } catch (cleanupError) {
+            console.error('Product was updated, but its previous image cleanup failed:', cleanupError);
+            cleanupWarning = ` Old image cleanup failed: ${cleanupError.message}`;
+          }
+          setStatus(status, `Product updated.${cleanupWarning}`, Boolean(cleanupWarning));
+          productEditDialog.close();
+          await loadProducts();
+          await refreshBadges();
+        } catch (error) {
+          console.error('Unable to update product:', error);
+          let cleanupMessage = '';
+          try {
+            await removeProductImages(uploadedUrls);
+          } catch (cleanupError) {
+            console.error('Unable to clean up replacement product images:', cleanupError);
+            cleanupMessage = ` Image cleanup also failed: ${cleanupError.message}`;
+          }
+          setStatus(status, `${error.message || 'Unable to update product.'}${cleanupMessage}`, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      try {
+        client = await window.cedrisSupabaseReady;
+        if (!client) {
+          setStatus(loginStatus, 'Supabase is unavailable. Check your internet connection and reload.', true);
+          return;
+        }
+        client.auth.onAuthStateChange((_event, session) => {
+          window.setTimeout(() => {
+            activateAdmin(session).catch(error => {
+              console.error('Unable to open the owner dashboard:', error);
+              setStatus(dashboardStatus, `Unable to open dashboard: ${error.message}`, true);
+            });
+          }, 0);
+        });
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        await activateAdmin(data.session);
+      } catch (error) {
+        console.error('Unable to initialize owner access:', error);
+        setStatus(loginStatus, error.message || 'Unable to initialize owner access.', true);
+      }
+    })();
+  </script>
+</body>
+</html>

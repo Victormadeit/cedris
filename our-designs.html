@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cedris — Our Designs</title>
   <link rel="icon" type="image/png" href="favicon.png" />
+  <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}document.documentElement.classList.add('theme-init');}catch(e){document.documentElement.setAttribute('data-theme','dark');document.documentElement.classList.add('theme-init');}})();</script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -13,12 +14,16 @@
       <img src="logo.png" alt="Cedris logo" class="logo" />
       <span>Cedris</span>
     </a>
-    <nav class="site-nav">
+    <nav class="site-nav" aria-label="Main navigation">
       <a href="index.html">Home</a>
       <a href="designs.html" class="active">Our Designs</a>
       <a href="design-yourself.html">Design For Yourself</a>
       <a href="about.html">About Us</a>
       <a href="contact.html">Contact Us</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme" aria-pressed="false">
+        <span class="theme-icon">🌙</span>
+        <span class="theme-text">Dark</span>
+      </button>
     </nav>
   </header>
 
@@ -30,44 +35,58 @@
 
     <section class="gallery card">
       <div class="grid">
-        <img src="T1.png" alt="T-shirt 1" />
-        <img src="T2.png" alt="T-shirt 2" />
-        <img src="T3.png" alt="T-shirt 3" />
-        <img src="T4.png" alt="T-shirt 4" />
-        <img src="T5.png" alt="T-shirt 5" />
-        <img src="T6.png" alt="T-shirt 6" />
-        <img src="H1.png" alt="Hoodie 1" />
-        <img src="H2.png" alt="Hoodie 2" />
-        <img src="H3.png" alt="Hoodie 3" />
-        <img src="H4.png" alt="Hoodie 4" />
-        <img src="H5.png" alt="Hoodie 5" />
-        <img src="BN1.png" alt="Banner 1" />
-        <img src="BN2.png" alt="Banner 2" />
-        <img src="BN3.png" alt="Banner 3" />
-        <img src="BN4.png" alt="Banner 4" />
-        <img src="BN5.png" alt="Banner 5" />
-        <img src="mug.png" alt="Mug 1" />
-        <img src="mug2.png" alt="Mug 2" />
-        <img src="plate.png" alt="Plate design" />
-        <img src="t shirt.png" alt="T shirt mockup" />
-        <img src="feather flag banner.png" alt="Feather flag banner" />
-        <img src="roll up banner.png" alt="Roll up banner" />
-        <img src="tote bug.png" alt="Tote bag" />
-        <img src="P1.png" alt="Print P1" />
-        <img src="P2.png" alt="Print P2" />
-        <img src="P3.png" alt="Print P3" />
+        <img loading="lazy" decoding="async" src="T1.png" alt="T-shirt 1" />
+        <img loading="lazy" decoding="async" src="T2.png" alt="T-shirt 2" />
+        <img loading="lazy" decoding="async" src="T3.png" alt="T-shirt 3" />
+        <img loading="lazy" decoding="async" src="T4.png" alt="T-shirt 4" />
+        <img loading="lazy" decoding="async" src="T5.png" alt="T-shirt 5" />
+        <img loading="lazy" decoding="async" src="T6.png" alt="T-shirt 6" />
+        <img loading="lazy" decoding="async" src="H1.png" alt="Hoodie 1" />
+        <img loading="lazy" decoding="async" src="H2.png" alt="Hoodie 2" />
+        <img loading="lazy" decoding="async" src="H3.png" alt="Hoodie 3" />
+        <img loading="lazy" decoding="async" src="H4.png" alt="Hoodie 4" />
+        <img loading="lazy" decoding="async" src="H5.png" alt="Hoodie 5" />
+        <img loading="lazy" decoding="async" src="BN1.png" alt="Banner 1" />
+        <img loading="lazy" decoding="async" src="BN2.png" alt="Banner 2" />
+        <img loading="lazy" decoding="async" src="BN3.png" alt="Banner 3" />
+        <img loading="lazy" decoding="async" src="BN4.png" alt="Banner 4" />
+        <img loading="lazy" decoding="async" src="BN5.png" alt="Banner 5" />
+        <img loading="lazy" decoding="async" src="mug.png" alt="Mug 1" />
+        <img loading="lazy" decoding="async" src="mug2.png" alt="Mug 2" />
+        <img loading="lazy" decoding="async" src="plate.png" alt="Plate design" />
+        <img loading="lazy" decoding="async" src="t shirt.png" alt="T shirt mockup" />
+        <img loading="lazy" decoding="async" src="feather flag banner.png" alt="Feather flag banner" />
+        <img loading="lazy" decoding="async" src="roll up banner.png" alt="Roll up banner" />
+        <img loading="lazy" decoding="async" src="tote bug.png" alt="Tote bag" />
+        <img loading="lazy" decoding="async" src="P1.png" alt="Print P1" />
+        <img loading="lazy" decoding="async" src="P2.png" alt="Print P2" />
+        <img loading="lazy" decoding="async" src="P3.png" alt="Print P3" />
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>© <span id="year"></span> Cedris. All rights reserved.</p>
+    <p>© 2027 Cedris. All rights reserved.</p>
   </footer>
+  <script src="theme.js"></script>
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
     document.querySelectorAll('.grid img').forEach(img => {
       img.style.cursor = 'zoom-in';
-      img.addEventListener('click', () => window.open(img.src, '_blank'));
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.tabIndex = 0;
+      img.setAttribute('role', 'link');
+      img.setAttribute('aria-label', `Open full-size ${img.alt}`);
+      function openImage(){
+        window.open(img.src, '_blank', 'noopener,noreferrer');
+      }
+      img.addEventListener('click', openImage);
+      img.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openImage();
+        }
+      });
     });
   </script>
 </body>
